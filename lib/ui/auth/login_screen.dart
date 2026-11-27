@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/auth_service.dart';
 
-/// Tela de login e cadastro (Firebase Authentication).
+/// Tela de login, cadastro e recuperação de senha (Firebase Authentication).
 /// Quando o login dá certo, o go_router redireciona sozinho para a lista.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,6 +49,55 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Usado no campo de e-mail e também na recuperação de senha.
+  String? _validarEmail(String? v) {
+    final t = (v ?? '').trim();
+    if (t.isEmpty) return 'Informe o e-mail';
+    if (!t.contains('@') || !t.contains('.')) return 'E-mail inválido';
+    return null;
+  }
+
+  /// Recuperação de senha: usa o e-mail digitado no campo acima e pede ao
+  /// Firebase para enviar o link de redefinição.
+  Future<void> _recuperarSenha() async {
+    if (_carregando) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    // Aqui só o e-mail importa (a senha é justamente o que a pessoa esqueceu),
+    // por isso não chamamos o validate() do formulário inteiro.
+    if (_validarEmail(_emailCtrl.text) != null) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Digite um e-mail válido no campo acima para recuperar a senha.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _carregando = true);
+    try {
+      await authService.recuperarSenha(_emailCtrl.text);
+      // Mensagem neutra de propósito: não revela se o e-mail tem conta ou não.
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Se esse e-mail estiver cadastrado, você receberá um link para '
+            'criar uma nova senha. Confira também a caixa de spam.',
+          ),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(AuthService.mensagemDeErro(e))),
+      );
+    } finally {
+      if (mounted) setState(() => _carregando = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
@@ -86,14 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
-                      validator: (v) {
-                        final t = (v ?? '').trim();
-                        if (t.isEmpty) return 'Informe o e-mail';
-                        if (!t.contains('@') || !t.contains('.')) {
-                          return 'E-mail inválido';
-                        }
-                        return null;
-                      },
+                      validator: _validarEmail,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -119,7 +161,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 24),
+                    // "Esqueci minha senha" só faz sentido no modo de login.
+                    if (!_modoCadastro)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _carregando ? null : _recuperarSenha,
+                          child: const Text('Esqueci minha senha'),
+                        ),
+                      ),
+                    SizedBox(height: _modoCadastro ? 24 : 8),
                     FilledButton(
                       onPressed: _carregando ? null : _enviar,
                       child: _carregando

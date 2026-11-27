@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-/// Login com Firebase Authentication (e-mail e senha).
+/// Login, cadastro, logout e recuperação de senha com Firebase
+/// Authentication (e-mail e senha).
 /// É um ChangeNotifier para o go_router (refreshListenable) reagir quando
 /// o usuário entra ou sai e redirecionar para a tela certa.
 class AuthService extends ChangeNotifier {
@@ -30,12 +31,20 @@ class AuthService extends ChangeNotifier {
 
   Future<void> sair() => FirebaseAuth.instance.signOut();
 
+  /// Recuperação de senha: pede ao Firebase para enviar, ao e-mail informado,
+  /// um link para a pessoa criar uma senha nova. O app nunca vê a senha.
+  Future<void> recuperarSenha(String email) async {
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+  }
+
   /// Traduz códigos do Firebase Auth em mensagens compreensíveis.
   static String mensagemDeErro(Object e) {
     if (e is FirebaseAuthException) {
       switch (e.code) {
         case 'invalid-email':
           return 'E-mail inválido.';
+        case 'missing-email':
+          return 'Informe o e-mail.';
         case 'user-not-found':
         case 'wrong-password':
         case 'invalid-credential':
