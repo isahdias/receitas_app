@@ -143,14 +143,13 @@ Testes manuais com duas contas fictícias (conta A e conta B):
 
 ## Screenshots
 
-<!-- Adicione as imagens em uma pasta docs/ e referencie aqui -->
-- CREATE: `docs/create.png`
-- READ: `docs/read.png`
-- UPDATE: `docs/update.png`
-- DELETE (diálogo de confirmação): `docs/delete.png`
-- Estado vazio: `docs/vazio.png`
-- Security Rules publicadas: `docs/rules.png`
-- Login e recuperação de senha: `docs/login.png`, `docs/recuperar_senha.png`
+| Login | Recuperação de senha | READ (lista) |
+|---|---|---|
+| <img src="docs/login.png" width="230"> | <img src="docs/recuperar_senha.png" width="230"> | <img src="docs/read.png" width="230"> |
+
+| CREATE | UPDATE | DELETE (confirmação) |
+|---|---|---|
+| <img src="docs/create.png" width="230"> | <img src="docs/update.png" width="230"> | <img src="docs/delete.png" width="230"> |
 
 ## Limitações conhecidas
 
