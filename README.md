@@ -1,6 +1,6 @@
 # Tempero do Tempo
 
-Aplicativo Flutter de catálogo de receitas que sugere o que cozinhar conforme o clima do dia. Projeto da disciplina **Desenvolvimento Móvel** (ADS, Faculdade Serra Dourada, 2º semestre/2026), evoluído ao longo dos Trabalhos 1, 2 e 3.
+Aplicativo Flutter de catálogo de receitas que sugere o que cozinhar conforme o clima do dia. Projeto da disciplina **Desenvolvimento Móvel** (ADS, Faculdade Serra Dourada, 2º semestre/2026), evoluído ao longo dos Trabalhos 1, 2, 3 e 4 (versão final).
 
 - **Aluna:** Isadora Fernandes Dias
 - **Tema:** catálogo de receitas
@@ -33,13 +33,19 @@ Aplicativo Flutter de catálogo de receitas que sugere o que cozinhar conforme o
 - **Tratamento de erros** (permissão, conexão, receita não encontrada, sessão expirada).
 - **Isolamento entre contas** garantido pelas Security Rules, e não só pela interface.
 
+### Trabalho 4 — versão final
+- **Recuperação de senha:** botão "Esqueci minha senha" na tela de login. O app chama `sendPasswordResetEmail` e o Firebase envia ao e-mail informado um link para criar uma nova senha.
+- A mensagem de confirmação é neutra ("se esse e-mail estiver cadastrado..."), para não revelar quais e-mails têm conta.
+- Revisão geral do app: autenticação completa (cadastro, login, logout e recuperação de senha), CRUD no Firestore, dados isolados por usuário, loading, tratamento de erros e estado vazio.
+- README final e PDF de entrega com as evidências.
+
 ## Tecnologias e dependências
 
 | Pacote | Uso |
 |---|---|
 | `flutter` / Dart | Framework e linguagem |
 | `firebase_core` | Inicialização do Firebase |
-| `firebase_auth` | Login e cadastro |
+| `firebase_auth` | Cadastro, login, logout e recuperação de senha |
 | `cloud_firestore` | Banco de dados na nuvem |
 | `go_router` | Navegação e redirecionamento de rotas protegidas |
 | `http` | Chamada à API de clima (Open-Meteo) |
@@ -52,7 +58,7 @@ lib/
 ├── app/router.dart              # rotas e redirecionamento (rota protegida)
 ├── domain/receita.dart          # modelo Receita
 ├── data/
-│   ├── auth_service.dart        # Firebase Auth (login, cadastro, sair)
+│   ├── auth_service.dart        # Firebase Auth (login, cadastro, sair, recuperar senha)
 │   ├── receita_repository.dart  # ÚNICO ponto de acesso ao Firestore
 │   ├── receita_mapper.dart      # Receita <-> documento do Firestore
 │   ├── clima_service.dart       # API de clima
@@ -132,6 +138,7 @@ Testes manuais com duas contas fictícias (conta A e conta B):
 | Sem login, o app redireciona para a tela de login | ☐ |
 | Acesso cruzado: a conta B não consegue ler nem alterar documentos da conta A (Rules Playground) | ☐ |
 | Estado vazio exibe a mensagem amigável | ☐ |
+| "Esqueci minha senha" envia o e-mail de redefinição e a nova senha funciona no login | ☐ |
 | Erro de operação/permissão é tratado com mensagem visual | ☐ |
 
 ## Screenshots
@@ -143,18 +150,19 @@ Testes manuais com duas contas fictícias (conta A e conta B):
 - DELETE (diálogo de confirmação): `docs/delete.png`
 - Estado vazio: `docs/vazio.png`
 - Security Rules publicadas: `docs/rules.png`
+- Login e recuperação de senha: `docs/login.png`, `docs/recuperar_senha.png`
 
 ## Limitações conhecidas
 
 - Sem internet, a escrita no Firestore é guardada no aparelho e só é confirmada quando a conexão volta. O app mostra um aviso após 10 segundos, e o usuário pode tentar salvar de novo, o que em um cadastro pode gerar receita duplicada.
 - Tempo de preparo, porções e dificuldade das receitas importadas da TheMealDB são estimativas, porque a API não fornece esses dados.
 - As fotos das receitas importadas continuam hospedadas na TheMealDB; sem internet elas não carregam.
-- Não há recuperação de senha nem login com Google.
+- O login é apenas por e-mail e senha (não há login com Google).
+- O e-mail de recuperação de senha usa o modelo padrão do Firebase e pode cair na caixa de spam.
 
-## Próximas evoluções (Trabalho 4)
+## Possíveis evoluções futuras
 
-- Versão final do app e refinamentos de interface.
 - Busca e filtro por categoria e dificuldade.
 - Receitas favoritas por usuário.
+- Login com Google.
 - Testes automatizados das Security Rules (Firebase Emulator).
-- Preparação para a entrevista individual sobre o código.
